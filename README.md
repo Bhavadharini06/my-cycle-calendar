@@ -72,4 +72,4 @@ my-cycle-calendar/
 This application is intended for personal menstrual cycle tracking and awareness. Cycle length calculations are estimates based on previously recorded data. They are not medical diagnoses, guaranteed predictions, or a method of contraception.
 
 
-*A simple, private, and convenient way to track menstrual cycles and maintain personal period history.*
+*My Cycle Calendar - A simple, private, and convenient way to track menstrual cycles and maintain personal period history.*
