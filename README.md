@@ -1,28 +1,42 @@
-
 # My Cycle Calendar 🌸
 
-A simple, responsive menstrual cycle tracker that helps users record period dates and understand their cycle patterns.
+A lightweight, privacy-focused menstrual cycle tracker that helps users record period dates, monitor cycle history, and understand their menstrual patterns through a simple, responsive interface.
+
+## Live Demo
+
+**[My Cycle Calendar](https://my-cycle-calendar.vercel.app/)**
 
 ## Features
 
-- **Period Tracking:** Add period start and end dates.
-- **Cycle Calculation:** Automatically calculate the latest and average cycle length based on saved records.
-- **Record Management:** Edit and delete existing period records.
-- **Monthly Records:** View previously recorded period dates.
-- **JSON Backup:** Export records as a JSON file and import them later.
-- **Progressive Web App (PWA):** Install the application on supported devices.
-- **Offline Support:** Access the app offline using the service worker.
-- **Responsive Design:** Designed for both mobile and desktop screens.
-- **Local Data Storage:** Records are stored in the browser's Local Storage.
+- **Period Tracking:** Record period start and end dates.
+- **Cycle History:** View previously recorded period details.
+- **Cycle Calculations:** Automatically calculate average and latest cycle lengths.
+- **Record Management:** Add, edit, and delete period records.
+- **Excel Backup:** Export records to Excel and import them whenever needed.
+- **Date Validation:** Validate entered dates and prevent duplicate records.
+- **Responsive Design:** Access the application across desktop and mobile devices.
+- **Privacy-Focused Storage:** Store period records locally in the browser.
 
 ## Tech Stack
 
-- HTML5
-- CSS3
-- JavaScript
-- Browser Local Storage
-- PWA (Web App Manifest and Service Worker)
-- Vercel (Deployment)
+| Technology | Purpose |
+|---|---|
+| HTML5 | Application structure |
+| CSS3 | Styling and responsive design |
+| JavaScript | Application logic and interactions |
+| Browser Local Storage | Storing period records |
+| Vercel | Application deployment and hosting |
+
+## Progressive Web App (PWA)
+
+The application is developed as a Progressive Web App (PWA), providing an app-like experience through:
+
+- Installability on supported devices.
+- Offline access using a service worker.
+- Application configuration through a web app manifest.
+- Standalone display experience.
+
+Installation is optional. Users can access the application directly through their browser or add it to their home screen.
 
 ## Project Structure
 
@@ -32,56 +46,33 @@ my-cycle-calendar/
 ├── index.html
 ├── manifest.webmanifest
 ├── sw.js
-├── README.md
+├── icons/
+│   ├── icon-192.png
+│   └── icon-512.png
 │
-└── icons/
-    ├── icon-192.png
-    └── icon-512.png
+└── README.md
 ```
 
-## How to Run Locally
+## Getting Started
 
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/Bhavadharini06/my-cycle-calendar.git
-   ```
-
-2. Open the project folder:
-
-   ```bash
-   cd my-cycle-calendar
-   ```
-
-3. Run the application using a local development server, such as the VS Code Live Server extension.
-
-4. Open the local URL in your browser.
-
-> A local server is recommended because service workers require a secure context, such as HTTPS or localhost.
+1. Visit [My Cycle Calendar](https://my-cycle-calendar.vercel.app/).
+2. Start tracking your periods directly in the browser.
+3. Optionally, select **Add to Home Screen** on your mobile device to access it like an app.
 
 ## Data Privacy
 
-- Period records are stored locally in the browser using Local Storage.
-- The application does not require a user account or backend database.
-- Records are not automatically synchronized between devices or browsers.
-- Clearing browser site data may permanently remove saved records.
-- Use the JSON backup option to keep a separate copy of your records.
+- Period records are stored in the browser using Local Storage.
+- No user account or backend database is required.
+- Each browser profile maintains its own records.
+- Data is not automatically synchronized across devices.
+- Users can export their records as an Excel backup.
 
-## Deployment
+**Note:** Anyone using the same browser profile on the same device may be able to access its locally stored records.
 
-The application can be deployed as a static website using Vercel.
+## Disclaimer
 
-1. Push the project to GitHub.
-2. Import the repository into Vercel.
-3. Deploy it as a static project.
-4. Open the generated HTTPS URL to use or install the application.
+This application is intended for personal menstrual cycle tracking and awareness. Cycle length calculations are estimates based on previously recorded data. They are not medical diagnoses, guaranteed predictions, or a method of contraception.
 
-## Future Enhancements
+---
 
-- Predicted next-period dates.
-- Symptom and mood tracking.
-- Calendar-based cycle visualization.
-- PDF and Excel report exports.
-- Optional data backup and synchronization.
-
-**My Cycle Calendar** — A simple way to keep track of your cycle.
+*A simple, private, and convenient way to track menstrual cycles and maintain personal period history.*

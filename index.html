@@ -231,10 +231,25 @@ button {
   display: none;
   max-width: 90%;
   text-align: center;
+  z-index: 10;
 }
 
 .hidden {
   display: none !important;
+}
+
+@media (max-width: 380px) {
+  .hero {
+    padding: 20px;
+  }
+
+  .hero h1 {
+    font-size: 24px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
 }
 </style>
 </head>
@@ -297,49 +312,67 @@ button {
   Cycle length is counted from the first day of one period to the
   first day of the next. Predictions and averages are estimates,
   not medical diagnoses. Your records are saved in this browser
-  on this device. Clearing browser data may erase them.
-  Use Export backup to keep a copy.
+  on this device. Other visitors using their own browsers cannot
+  see your records. Clearing browser data may erase them.
+  Use Export Excel to keep a copy of your records.
 </p>
 
 <div class="actions">
-  <button class="secondary" id="exportBtn">Export backup</button>
-  <button class="secondary" id="importBtn">Import backup</button>
+  <button type="button" class="secondary" id="exportBtn">
+    Export Excel
+  </button>
+
+  <button type="button" class="secondary" id="importBtn">
+    Import Excel
+  </button>
+
   <input
     id="fileInput"
     type="file"
-    accept="application/json"
+    accept=".xlsx"
     class="hidden"
   >
 </div>
 
 </main>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- SheetJS library for Excel import and export -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <script>
 const KEY = 'myPeriodTrackerRecords_v1';
+
 let records = [];
 
 const $ = id => document.getElementById(id);
 
+// Load records from this browser only
 function load() {
   try {
     records = JSON.parse(localStorage.getItem(KEY) || '[]');
-    if (!Array.isArray(records)) records = [];
+
+    if (!Array.isArray(records)) {
+      records = [];
+    }
   } catch {
     records = [];
   }
 }
 
+// Save records in this browser only
 function persist() {
   localStorage.setItem(KEY, JSON.stringify(records));
   render();
 }
 
+// Convert date string into Date object
 function dateObj(s) {
   return new Date(s + 'T12:00:00');
 }
 
+// Format date for display
 function fmt(s) {
   return new Intl.DateTimeFormat(undefined, {
     day: 'numeric',
@@ -348,29 +381,37 @@ function fmt(s) {
   }).format(dateObj(s));
 }
 
+// Calculate difference between dates
 function days(a, b) {
   return Math.round(
     (dateObj(b) - dateObj(a)) / 86400000
   );
 }
 
+// Sort records by start date
 function ordered() {
   return [...records].sort((a, b) =>
     a.start.localeCompare(b.start)
   );
 }
 
+// Render statistics and period history
 function render() {
   const list = ordered();
   const gaps = [];
 
   for (let i = 1; i < list.length; i++) {
     const n = days(list[i - 1].start, list[i].start);
-    if (n > 0) gaps.push(n);
+
+    if (n > 0) {
+      gaps.push(n);
+    }
   }
 
   $('avg').textContent = gaps.length
-    ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length)
+    ? Math.round(
+        gaps.reduce((a, b) => a + b, 0) / gaps.length
+      )
     : '—';
 
   $('latest').textContent = gaps.length
@@ -381,8 +422,12 @@ function render() {
   host.innerHTML = '';
 
   if (!list.length) {
-    host.innerHTML =
-      '<div class="panel empty">No records yet. Add your first period above.</div>';
+    const empty = document.createElement('div');
+    empty.className = 'panel empty';
+    empty.textContent =
+      'No records yet. Add your first period above.';
+
+    host.appendChild(empty);
     return;
   }
 
@@ -401,29 +446,51 @@ function render() {
       { month: 'long', year: 'numeric' }
     );
 
-    el.innerHTML = `
-      <div class="record-top">
-        <strong>${title}</strong>
-        <span class="pill">
-          ${cycle ? cycle + '-day cycle' : 'First record'}
-        </span>
-      </div>
-      <p>
-        Start: ${fmt(r.start)}<br>
-        End: ${r.end ? fmt(r.end) : 'Not entered yet'}
-      </p>
-      <div class="record-actions">
-        <button class="secondary" data-edit="${r.id}">Edit</button>
-        <button class="secondary" data-delete="${r.id}">Delete</button>
-      </div>
-    `;
+    const top = document.createElement('div');
+    top.className = 'record-top';
 
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+
+    const pill = document.createElement('span');
+    pill.className = 'pill';
+    pill.textContent = cycle
+      ? cycle + '-day cycle'
+      : 'First record';
+
+    top.append(heading, pill);
+
+    const details = document.createElement('p');
+    details.textContent =
+      `Start: ${fmt(r.start)} | End: ${
+        r.end ? fmt(r.end) : 'Not entered yet'
+      }`;
+
+    const buttons = document.createElement('div');
+    buttons.className = 'record-actions';
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'secondary';
+    editBtn.textContent = 'Edit';
+    editBtn.dataset.edit = r.id;
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.className = 'secondary';
+    deleteBtn.textContent = 'Delete';
+    deleteBtn.dataset.delete = r.id;
+
+    buttons.append(editBtn, deleteBtn);
+
+    el.append(top, details, buttons);
     host.appendChild(el);
   });
 }
 
-function toast(s) {
-  $('toast').textContent = s;
+// Display notification
+function toast(message) {
+  $('toast').textContent = message;
   $('toast').style.display = 'block';
 
   setTimeout(() => {
@@ -431,12 +498,18 @@ function toast(s) {
   }, 2200);
 }
 
+// Add or update period record
 $('periodForm').addEventListener('submit', e => {
   e.preventDefault();
 
   const start = $('start').value;
   const end = $('end').value;
   const id = $('editId').value;
+
+  if (!start) {
+    toast('Please select the first day of your period.');
+    return;
+  }
 
   if (end && end < start) {
     toast('Last day cannot be before first day.');
@@ -449,7 +522,9 @@ $('periodForm').addEventListener('submit', e => {
   }
 
   if (end && days(start, end) > 14) {
-    if (!confirm('This records more than 14 days of bleeding. Save anyway?')) {
+    if (!confirm(
+      'This records more than 14 days of bleeding. Save anyway?'
+    )) {
       return;
     }
   }
@@ -473,6 +548,7 @@ $('periodForm').addEventListener('submit', e => {
   toast('Period record saved.');
 });
 
+// Reset form
 function resetForm() {
   $('periodForm').reset();
   $('editId').value = '';
@@ -483,12 +559,15 @@ function resetForm() {
 
 $('cancelBtn').onclick = resetForm;
 
+// Edit and delete records
 $('history').addEventListener('click', e => {
   const edit = e.target.dataset.edit;
   const del = e.target.dataset.delete;
 
   if (edit) {
     const r = records.find(x => x.id === edit);
+
+    if (!r) return;
 
     $('editId').value = r.id;
     $('start').value = r.start;
@@ -498,62 +577,215 @@ $('history').addEventListener('click', e => {
     $('saveBtn').textContent = 'Update record';
     $('cancelBtn').classList.remove('hidden');
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
   }
 
   if (del && confirm('Delete this period record?')) {
     records = records.filter(x => x.id !== del);
+
     persist();
     toast('Record deleted.');
   }
 });
 
+// Validate date format and actual calendar date
+function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(value + 'T12:00:00');
+
+  return !isNaN(date) &&
+    date.toISOString().slice(0, 10) === value;
+}
+
+// Convert Excel date values to YYYY-MM-DD
+function toISODate(value) {
+  if (value instanceof Date && !isNaN(value)) {
+    const year = value.getFullYear();
+    const month = String(value.getMonth() + 1).padStart(2, '0');
+    const day = String(value.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+  }
+
+  if (typeof value === 'number') {
+    const parsed = XLSX.SSF.parse_date_code(value);
+
+    if (!parsed) return null;
+
+    const year = parsed.y;
+    const month = String(parsed.m).padStart(2, '0');
+    const day = String(parsed.d).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+  }
+
+  if (typeof value === 'string') {
+    const date = value.trim();
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return isValidDate(date) ? date : null;
+    }
+  }
+
+  return null;
+}
+
+// Export period records to Excel
 $('exportBtn').onclick = () => {
-  const blob = new Blob(
-    [JSON.stringify(records, null, 2)],
-    { type: 'application/json' }
+  if (typeof XLSX === 'undefined') {
+    toast('Excel library could not be loaded. Check your internet connection.');
+    return;
+  }
+
+  if (!records.length) {
+    toast('No records available to export.');
+    return;
+  }
+
+  const data = records.map(r => ({
+    'Record ID': r.id,
+    'Start Date': r.start,
+    'End Date': r.end || ''
+  }));
+
+  const worksheet = XLSX.utils.json_to_sheet(data);
+
+  worksheet['!cols'] = [
+    { wch: 38 },
+    { wch: 16 },
+    { wch: 16 }
+  ];
+
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    'Period Records'
   );
 
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'my-cycle-calendar-backup.json';
-  a.click();
+  XLSX.writeFile(
+    workbook,
+    'my-cycle-calendar-backup.xlsx'
+  );
 
-  URL.revokeObjectURL(a.href);
+  toast('Excel backup downloaded.');
 };
 
-$('importBtn').onclick = () => $('fileInput').click();
+// Open Excel file selector
+$('importBtn').onclick = () => {
+  $('fileInput').click();
+};
 
+// Import records from Excel
 $('fileInput').onchange = async e => {
-  const f = e.target.files[0];
-  if (!f) return;
+  const file = e.target.files[0];
+
+  if (!file) return;
 
   try {
-    const data = JSON.parse(await f.text());
-
-    if (
-      !Array.isArray(data) ||
-      data.some(r =>
-        !r.start ||
-        typeof r.start !== 'string' ||
-        (r.end && typeof r.end !== 'string')
-      )
-    ) {
-      throw Error();
+    if (typeof XLSX === 'undefined') {
+      throw new Error('Excel library unavailable');
     }
 
-    if (confirm('Replace your current records with this backup?')) {
-      records = data;
-      persist();
-      toast('Backup imported.');
+    if (!file.name.toLowerCase().endsWith('.xlsx')) {
+      throw new Error('Invalid file type');
     }
-  } catch {
-    toast('That backup file could not be read.');
+
+    const buffer = await file.arrayBuffer();
+
+    const workbook = XLSX.read(buffer, {
+      type: 'array',
+      cellDates: true
+    });
+
+    const sheet = workbook.Sheets['Period Records'];
+
+    if (!sheet) {
+      throw new Error('Required worksheet missing');
+    }
+
+    const rows = XLSX.utils.sheet_to_json(sheet, {
+      defval: ''
+    });
+
+    if (!rows.length) {
+      throw new Error('No records found');
+    }
+
+    const imported = rows.map((row, index) => {
+      const start = toISODate(row['Start Date']);
+
+      const end = row['End Date'] === ''
+        ? ''
+        : toISODate(row['End Date']);
+
+      if (!start || (row['End Date'] !== '' && !end)) {
+        throw new Error(`Invalid date in row ${index + 2}`);
+      }
+
+      if (end && end < start) {
+        throw new Error(`Invalid date range in row ${index + 2}`);
+      }
+
+      return {
+        id: row['Record ID']
+          ? String(row['Record ID'])
+          : (crypto.randomUUID
+              ? crypto.randomUUID()
+              : String(Date.now() + index)),
+        start,
+        end
+      };
+    });
+
+    const startDates = imported.map(r => r.start);
+
+    if (new Set(startDates).size !== startDates.length) {
+      throw new Error('Duplicate start dates');
+    }
+
+    // Ensure imported record IDs are unique
+    const usedIds = new Set();
+
+    imported.forEach(r => {
+      if (!r.id || usedIds.has(r.id)) {
+        r.id = crypto.randomUUID
+          ? crypto.randomUUID()
+          : String(Date.now() + Math.random());
+      }
+
+      usedIds.add(r.id);
+    });
+
+    if (!confirm(
+      'Importing this Excel file will replace your current records. Continue?'
+    )) {
+      return;
+    }
+
+    records = imported;
+
+    persist();
+    resetForm();
+
+    toast('Excel records imported successfully.');
+
+  } catch (error) {
+    console.error('Excel import error:', error);
+    toast('Invalid Excel file or unsupported format.');
   }
 
   e.target.value = '';
 };
 
+// Register service worker
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
@@ -562,8 +794,10 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// Start application with existing browser records
 load();
 render();
 </script>
+
 </body>
 </html>
