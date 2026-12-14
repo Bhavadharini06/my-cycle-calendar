@@ -55,7 +55,7 @@ my-cycle-calendar/
 
 1. Visit [My Cycle Calendar](https://my-cycle-calendar.vercel.app/).
 2. Start tracking your periods directly in the browser.
-3. Optionally, select **Add to Home Screen** on your mobile device to access it like an app.
+3. Optionally, install it on your mobile or desktop to access it like an app.
 
 ## Data Privacy
 

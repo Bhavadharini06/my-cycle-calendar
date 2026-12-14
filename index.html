@@ -238,6 +238,14 @@ button {
   display: none !important;
 }
 
+.import-help h2 {
+  margin-bottom: 8px;
+}
+
+.import-help .hint {
+  margin: 0;
+}
+
 @media (max-width: 380px) {
   .hero {
     padding: 20px;
@@ -266,14 +274,14 @@ button {
 <section class="stats">
   <div class="stat">
     <small>Average cycle length</small>
-    <strong id="avg">—</strong>
-    <small>days · needs 2+ cycle gaps</small>
+    <strong id="avgCycle">—</strong>
+    <small>Average gap between period start dates</small>
   </div>
 
   <div class="stat">
-    <small>Latest cycle length</small>
-    <strong id="latest">—</strong>
-    <small>days between start dates</small>
+    <small>Average period duration</small>
+    <strong id="avgDuration">—</strong>
+    <small>Average days from start to end</small>
   </div>
 </section>
 
@@ -310,10 +318,10 @@ button {
 
 <p class="foot">
   Cycle length is counted from the first day of one period to the
-  first day of the next. Predictions and averages are estimates,
-  not medical diagnoses. Your records are saved in this browser
-  on this device. Other visitors using their own browsers cannot
-  see your records. Clearing browser data may erase them.
+  first day of the next. Period duration includes both the start and
+  end dates. Calculations are based on your saved records and are
+  estimates, not medical diagnoses. Your records are saved in this
+  browser on this device. Clearing browser data may erase them.
   Use Export Excel to keep a copy of your records.
 </p>
 
@@ -325,14 +333,29 @@ button {
   <button type="button" class="secondary" id="importBtn">
     Import Excel
   </button>
-
-  <input
-    id="fileInput"
-    type="file"
-    accept=".xlsx"
-    class="hidden"
-  >
 </div>
+
+<section class="panel import-help hidden" id="importHelp" aria-live="polite">
+  <h2>Before importing</h2>
+  <p class="hint">
+    Your Excel file must contain these two columns in the first row:
+    <strong>Start Date</strong> and <strong>End Date</strong>.
+    Use YYYY-MM-DD dates. Each row should contain one period record.
+    Other columns, including Period Duration and Cycle Gap, are optional
+    and will be ignored because these values are calculated automatically.
+  </p>
+  <div class="actions">
+    <button type="button" id="chooseFileBtn">Choose Excel File</button>
+    <button type="button" class="secondary" id="cancelImportBtn">Cancel</button>
+  </div>
+</section>
+
+<input
+  id="fileInput"
+  type="file"
+  accept=".xlsx"
+  class="hidden"
+>
 
 </main>
 
@@ -395,27 +418,41 @@ function ordered() {
   );
 }
 
+// Calculate period duration, including both start and end dates
+function periodDuration(record) {
+  return record.end ? days(record.start, record.end) + 1 : null;
+}
+
+// Generate a unique local record ID
+function createRecordId() {
+  return crypto.randomUUID
+    ? crypto.randomUUID()
+    : String(Date.now()) + String(Math.random()).slice(2);
+}
+
 // Render statistics and period history
 function render() {
   const list = ordered();
   const gaps = [];
 
   for (let i = 1; i < list.length; i++) {
-    const n = days(list[i - 1].start, list[i].start);
+    const gap = days(list[i - 1].start, list[i].start);
 
-    if (n > 0) {
-      gaps.push(n);
+    if (gap > 0) {
+      gaps.push(gap);
     }
   }
 
-  $('avg').textContent = gaps.length
-    ? Math.round(
-        gaps.reduce((a, b) => a + b, 0) / gaps.length
-      )
+  const durations = list
+    .map(periodDuration)
+    .filter(value => value !== null && value > 0);
+
+  $('avgCycle').textContent = gaps.length
+    ? `${Math.round(gaps.reduce((sum, value) => sum + value, 0) / gaps.length)} days`
     : '—';
 
-  $('latest').textContent = gaps.length
-    ? gaps[gaps.length - 1]
+  $('avgDuration').textContent = durations.length
+    ? `${Math.round(durations.reduce((sum, value) => sum + value, 0) / durations.length)} days`
     : '—';
 
   const host = $('history');
@@ -434,9 +471,11 @@ function render() {
   list.slice().reverse().forEach(r => {
     const cycleIndex = list.findIndex(x => x.id === r.id);
 
-    const cycle = cycleIndex > 0
+    const cycleGap = cycleIndex > 0
       ? days(list[cycleIndex - 1].start, r.start)
       : null;
+
+    const duration = periodDuration(r);
 
     const el = document.createElement('article');
     el.className = 'record';
@@ -454,8 +493,8 @@ function render() {
 
     const pill = document.createElement('span');
     pill.className = 'pill';
-    pill.textContent = cycle
-      ? cycle + '-day cycle'
+    pill.textContent = cycleGap !== null
+      ? `${cycleGap}-day cycle gap`
       : 'First record';
 
     top.append(heading, pill);
@@ -465,6 +504,16 @@ function render() {
       `Start: ${fmt(r.start)} | End: ${
         r.end ? fmt(r.end) : 'Not entered yet'
       }`;
+
+    const durationLine = document.createElement('p');
+    durationLine.textContent = duration !== null
+      ? `Period duration: ${duration} days`
+      : 'Period duration: Add an end date to calculate';
+
+    const gapLine = document.createElement('p');
+    gapLine.textContent = cycleGap !== null
+      ? `Cycle gap: ${cycleGap} days`
+      : 'Cycle gap: — (first record)';
 
     const buttons = document.createElement('div');
     buttons.className = 'record-actions';
@@ -483,7 +532,7 @@ function render() {
 
     buttons.append(editBtn, deleteBtn);
 
-    el.append(top, details, buttons);
+    el.append(top, details, durationLine, gapLine, buttons);
     host.appendChild(el);
   });
 }
@@ -648,18 +697,28 @@ $('exportBtn').onclick = () => {
     return;
   }
 
-  const data = records.map(r => ({
-    'Record ID': r.id,
-    'Start Date': r.start,
-    'End Date': r.end || ''
-  }));
+  const list = ordered();
+
+  const data = list.map((record, index) => {
+    const cycleGap = index > 0
+      ? days(list[index - 1].start, record.start)
+      : '';
+
+    return {
+      'Start Date': record.start,
+      'End Date': record.end || '',
+      'Period Duration (Days)': periodDuration(record) ?? '',
+      'Cycle Gap (Days)': cycleGap
+    };
+  });
 
   const worksheet = XLSX.utils.json_to_sheet(data);
 
   worksheet['!cols'] = [
-    { wch: 38 },
     { wch: 16 },
-    { wch: 16 }
+    { wch: 16 },
+    { wch: 25 },
+    { wch: 20 }
   ];
 
   const workbook = XLSX.utils.book_new();
@@ -678,8 +737,20 @@ $('exportBtn').onclick = () => {
   toast('Excel backup downloaded.');
 };
 
-// Open Excel file selector
+// Show the required Excel format before selecting a file
 $('importBtn').onclick = () => {
+  $('importHelp').classList.remove('hidden');
+  $('importHelp').scrollIntoView({
+    behavior: 'smooth',
+    block: 'nearest'
+  });
+};
+
+$('cancelImportBtn').onclick = () => {
+  $('importHelp').classList.add('hidden');
+};
+
+$('chooseFileBtn').onclick = () => {
   $('fileInput').click();
 };
 
@@ -695,7 +766,7 @@ $('fileInput').onchange = async e => {
     }
 
     if (!file.name.toLowerCase().endsWith('.xlsx')) {
-      throw new Error('Invalid file type');
+      throw new Error('Please select an .xlsx file.');
     }
 
     const buffer = await file.arrayBuffer();
@@ -705,10 +776,12 @@ $('fileInput').onchange = async e => {
       cellDates: true
     });
 
-    const sheet = workbook.Sheets['Period Records'];
+    // Read the first worksheet; only Start Date and End Date are required.
+    const firstSheetName = workbook.SheetNames[0];
+    const sheet = workbook.Sheets[firstSheetName];
 
     if (!sheet) {
-      throw new Error('Required worksheet missing');
+      throw new Error('No worksheet found.');
     }
 
     const rows = XLSX.utils.sheet_to_json(sheet, {
@@ -716,53 +789,36 @@ $('fileInput').onchange = async e => {
     });
 
     if (!rows.length) {
-      throw new Error('No records found');
+      throw new Error('No records found.');
     }
 
     const imported = rows.map((row, index) => {
       const start = toISODate(row['Start Date']);
-
-      const end = row['End Date'] === ''
+      const endValue = row['End Date'];
+      const end = endValue === '' || endValue === null
         ? ''
-        : toISODate(row['End Date']);
+        : toISODate(endValue);
 
-      if (!start || (row['End Date'] !== '' && !end)) {
-        throw new Error(`Invalid date in row ${index + 2}`);
+      if (!start || (endValue !== '' && endValue !== null && !end)) {
+        throw new Error(`Invalid or missing date in row ${index + 2}.`);
       }
 
       if (end && end < start) {
-        throw new Error(`Invalid date range in row ${index + 2}`);
+        throw new Error(`End Date cannot be before Start Date in row ${index + 2}.`);
       }
 
       return {
-        id: row['Record ID']
-          ? String(row['Record ID'])
-          : (crypto.randomUUID
-              ? crypto.randomUUID()
-              : String(Date.now() + index)),
+        id: createRecordId(),
         start,
         end
       };
     });
 
-    const startDates = imported.map(r => r.start);
+    const startDates = imported.map(record => record.start);
 
     if (new Set(startDates).size !== startDates.length) {
-      throw new Error('Duplicate start dates');
+      throw new Error('The Excel file contains duplicate start dates.');
     }
-
-    // Ensure imported record IDs are unique
-    const usedIds = new Set();
-
-    imported.forEach(r => {
-      if (!r.id || usedIds.has(r.id)) {
-        r.id = crypto.randomUUID
-          ? crypto.randomUUID()
-          : String(Date.now() + Math.random());
-      }
-
-      usedIds.add(r.id);
-    });
 
     if (!confirm(
       'Importing this Excel file will replace your current records. Continue?'
@@ -774,12 +830,13 @@ $('fileInput').onchange = async e => {
 
     persist();
     resetForm();
+    $('importHelp').classList.add('hidden');
 
     toast('Excel records imported successfully.');
 
   } catch (error) {
     console.error('Excel import error:', error);
-    toast('Invalid Excel file or unsupported format.');
+    toast(error.message || 'Invalid Excel file or unsupported format.');
   }
 
   e.target.value = '';
