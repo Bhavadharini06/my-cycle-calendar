@@ -29,14 +29,12 @@ A lightweight, privacy-focused menstrual cycle tracker that helps users record p
 
 ## Progressive Web App (PWA)
 
-The application is developed as a Progressive Web App (PWA), providing an app-like experience through:
+The application is developed as a Progressive Web App (PWA), providing the following benefits:
 
-- Installability on supported devices.
-- Offline access using a service worker.
-- Application configuration through a web app manifest.
-- Standalone display experience.
-
-Installation is optional. Users can access the application directly through their browser or add it to their home screen.
+- Installable on supported devices.
+- Supports offline access.
+- Provides an app-like experience.
+- Can be used directly in a browser without installation.
 
 ## Project Structure
 
@@ -73,6 +71,5 @@ my-cycle-calendar/
 
 This application is intended for personal menstrual cycle tracking and awareness. Cycle length calculations are estimates based on previously recorded data. They are not medical diagnoses, guaranteed predictions, or a method of contraception.
 
----
 
 *A simple, private, and convenient way to track menstrual cycles and maintain personal period history.*
