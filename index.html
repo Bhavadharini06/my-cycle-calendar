@@ -1,37 +1,569 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#a94f72"><meta name="description" content="A private, simple period and menstrual cycle tracker."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Period Tracker"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/icon-192.png">
-<title>My Period Tracker</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a94f72">
+<meta name="description" content="My Cycle Calendar - A private menstrual cycle tracking application.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Cycle Calendar">
+
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+
+<title>My Cycle Calendar</title>
+
 <style>
-:root{--pink:#a94f72;--pink2:#f8e8ee;--ink:#33252b;--muted:#806f76;--bg:#fff9fb;--line:#f0dce4;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:620px;margin:auto;padding:20px 16px 44px}.hero{background:linear-gradient(140deg,#a94f72,#d17b98);color:white;padding:24px;border-radius:24px;box-shadow:0 10px 28px #a94f7222}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}.hero h1{font-size:27px;margin:6px 0}.hero p{margin:0;opacity:.9;font-size:14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 22px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:16px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:25px;display:block;margin-top:3px}.section-title{font-size:18px;margin:22px 2px 10px}.panel h2{font-size:17px;margin:0 0 14px}label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink);min-height:48px}button{border:0;border-radius:13px;padding:13px 16px;background:var(--pink);color:white;font:600 15px system-ui;min-height:48px;cursor:pointer}.secondary{background:var(--pink2);color:var(--pink)}.actions{display:flex;gap:8px;margin-top:16px}.actions button{flex:1}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 2px}.record{border:1px solid var(--line);background:white;border-radius:16px;padding:14px;margin:9px 0}.record-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.record strong{font-size:15px}.pill{font-size:11px;color:var(--pink);background:var(--pink2);padding:5px 9px;border-radius:99px;white-space:nowrap}.record p{margin:7px 0 0;color:var(--muted);font-size:13px}.record-actions{display:flex;gap:8px;margin-top:12px}.record-actions button{min-height:36px;padding:7px 12px;font-size:13px}.empty{color:var(--muted);text-align:center;padding:18px;font-size:14px}.foot{font-size:12px;color:var(--muted);line-height:1.55;margin-top:18px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#34252c;color:white;padding:11px 16px;border-radius:30px;font-size:13px;display:none;max-width:90%;text-align:center}.hidden{display:none!important}
-</style></head>
-<body><main class="wrap">
-<header class="hero"><div class="eyebrow">Your personal cycle journal</div><h1>My Period Tracker 🌸</h1><p>A simple place to record your period dates, month by month.</p></header>
-<section class="stats"><div class="stat"><small>Average cycle length</small><strong id="avg">—</strong><small>days · needs 2+ cycle gaps</small></div><div class="stat"><small>Latest cycle length</small><strong id="latest">—</strong><small>days between start dates</small></div></section>
+:root {
+  --pink: #a94f72;
+  --pink2: #f8e8ee;
+  --ink: #33252b;
+  --muted: #806f76;
+  --bg: #fff9fb;
+  --line: #f0dce4;
+  --white: #fff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px system-ui, -apple-system, Segoe UI, sans-serif;
+}
+
+.wrap {
+  max-width: 620px;
+  margin: auto;
+  padding: 20px 16px 44px;
+}
+
+.hero {
+  background: linear-gradient(140deg, #a94f72, #d17b98);
+  color: white;
+  padding: 24px;
+  border-radius: 24px;
+  box-shadow: 0 10px 28px #a94f7222;
+}
+
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  opacity: .85;
+}
+
+.hero h1 {
+  font-size: 27px;
+  margin: 6px 0;
+}
+
+.hero p {
+  margin: 0;
+  opacity: .9;
+  font-size: 14px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 22px;
+}
+
+.stat, .panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.stat small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stat strong {
+  font-size: 25px;
+  display: block;
+  margin-top: 3px;
+}
+
+.section-title {
+  font-size: 18px;
+  margin: 22px 2px 10px;
+}
+
+.panel h2 {
+  font-size: 17px;
+  margin: 0 0 14px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  color: var(--ink);
+  min-height: 48px;
+}
+
+button {
+  border: 0;
+  border-radius: 13px;
+  padding: 13px 16px;
+  background: var(--pink);
+  color: white;
+  font: 600 15px system-ui;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.secondary {
+  background: var(--pink2);
+  color: var(--pink);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.actions button {
+  flex: 1;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 10px 2px;
+}
+
+.record {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 16px;
+  padding: 14px;
+  margin: 9px 0;
+}
+
+.record-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+
+.record strong {
+  font-size: 15px;
+}
+
+.pill {
+  font-size: 11px;
+  color: var(--pink);
+  background: var(--pink2);
+  padding: 5px 9px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.record p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.record-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.record-actions button {
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+.empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 18px;
+  font-size: 14px;
+}
+
+.foot {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin-top: 18px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #34252c;
+  color: white;
+  padding: 11px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+  display: none;
+  max-width: 90%;
+  text-align: center;
+}
+
+.hidden {
+  display: none !important;
+}
+</style>
+</head>
+
+<body>
+<main class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Your personal cycle journal</div>
+  <h1>My Cycle Calendar 🌸</h1>
+  <p>A simple place to record your period dates, month by month.</p>
+</header>
+
+<section class="stats">
+  <div class="stat">
+    <small>Average cycle length</small>
+    <strong id="avg">—</strong>
+    <small>days · needs 2+ cycle gaps</small>
+  </div>
+
+  <div class="stat">
+    <small>Latest cycle length</small>
+    <strong id="latest">—</strong>
+    <small>days between start dates</small>
+  </div>
+</section>
+
 <h2 class="section-title">Add a period</h2>
-<section class="panel"><h2 id="formTitle">Record your dates</h2><form id="periodForm"><input type="hidden" id="editId"><label for="start">First day of period</label><input id="start" type="date" required><label for="end">Last day of period</label><input id="end" type="date"><p class="hint">You can leave the last day empty while your period is ongoing. Add it when bleeding ends.</p><div class="actions"><button type="submit" id="saveBtn">Save period</button><button type="button" class="secondary hidden" id="cancelBtn">Cancel edit</button></div></form></section>
-<h2 class="section-title">Your period history</h2><div id="history"></div>
-<p class="foot">Cycle length is counted from the first day of one period to the first day of the next. Predictions and averages are estimates, not medical diagnoses. Your records are saved in this browser on this device. Clearing browser data may erase them. Use Export backup to keep a copy.</p>
-<div class="actions"><button class="secondary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn">Import backup</button><input id="fileInput" type="file" accept="application/json" class="hidden"></div>
-</main><div class="toast" id="toast"></div>
+
+<section class="panel">
+  <h2 id="formTitle">Record your dates</h2>
+
+  <form id="periodForm">
+    <input type="hidden" id="editId">
+
+    <label for="start">First day of period</label>
+    <input id="start" type="date" required>
+
+    <label for="end">Last day of period</label>
+    <input id="end" type="date">
+
+    <p class="hint">
+      You can leave the last day empty while your period is ongoing.
+      Add it when bleeding ends.
+    </p>
+
+    <div class="actions">
+      <button type="submit" id="saveBtn">Save period</button>
+      <button type="button" class="secondary hidden" id="cancelBtn">
+        Cancel edit
+      </button>
+    </div>
+  </form>
+</section>
+
+<h2 class="section-title">Your period history</h2>
+<div id="history"></div>
+
+<p class="foot">
+  Cycle length is counted from the first day of one period to the
+  first day of the next. Predictions and averages are estimates,
+  not medical diagnoses. Your records are saved in this browser
+  on this device. Clearing browser data may erase them.
+  Use Export backup to keep a copy.
+</p>
+
+<div class="actions">
+  <button class="secondary" id="exportBtn">Export backup</button>
+  <button class="secondary" id="importBtn">Import backup</button>
+  <input
+    id="fileInput"
+    type="file"
+    accept="application/json"
+    class="hidden"
+  >
+</div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
 <script>
-const KEY='myPeriodTrackerRecords_v1';let records=[];
-const $=id=>document.getElementById(id);
-function load(){try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[]}catch{records=[]}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
-function dateObj(s){return new Date(s+'T12:00:00')}
-function fmt(s){return new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}).format(dateObj(s))}
-function days(a,b){return Math.round((dateObj(b)-dateObj(a))/86400000)}
-function ordered(){return [...records].sort((a,b)=>a.start.localeCompare(b.start))}
-function render(){const list=ordered();const gaps=[];for(let i=1;i<list.length;i++){const n=days(list[i-1].start,list[i].start);if(n>0)gaps.push(n)}$('avg').textContent=gaps.length?Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length):'—';$('latest').textContent=gaps.length?gaps[gaps.length-1]:'—';const host=$('history');host.innerHTML='';if(!list.length){host.innerHTML='<div class="panel empty">No records yet. Add your first period above.</div>';return}list.slice().reverse().forEach(r=>{const cycleIndex=list.findIndex(x=>x.id===r.id);const cycle=cycleIndex>0?days(list[cycleIndex-1].start,r.start):null;const el=document.createElement('article');el.className='record';const title=dateObj(r.start).toLocaleDateString(undefined,{month:'long',year:'numeric'});el.innerHTML=`<div class="record-top"><strong>${title}</strong><span class="pill">${cycle?cycle+'-day cycle':'First record'}</span></div><p>Start: ${fmt(r.start)}<br>End: ${r.end?fmt(r.end):'Not entered yet'}</p><div class="record-actions"><button class="secondary" data-edit="${r.id}">Edit</button><button class="secondary" data-delete="${r.id}">Delete</button></div>`;host.appendChild(el)});}
-function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
-$('periodForm').addEventListener('submit',e=>{e.preventDefault();const start=$('start').value,end=$('end').value,id=$('editId').value;if(end&&end<start){toast('Last day cannot be before first day.');return}if(records.some(r=>r.start===start&&r.id!==id)){toast('A record already exists for that start date. Edit it instead.');return}if(end&&days(start,end)>14){if(!confirm('This records more than 14 days of bleeding. Save anyway?'))return}if(id){records=records.map(r=>r.id===id?{...r,start,end}:r)}else{records.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),start,end})}resetForm();persist();toast('Period record saved.');});
-function resetForm(){$('periodForm').reset();$('editId').value='';$('formTitle').textContent='Record your dates';$('saveBtn').textContent='Save period';$('cancelBtn').classList.add('hidden')}
-$('cancelBtn').onclick=resetForm;
-$('history').addEventListener('click',e=>{const edit=e.target.dataset.edit,del=e.target.dataset.delete;if(edit){const r=records.find(x=>x.id===edit);$('editId').value=r.id;$('start').value=r.start;$('end').value=r.end||'';$('formTitle').textContent='Edit period record';$('saveBtn').textContent='Update record';$('cancelBtn').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}if(del&&confirm('Delete this period record?')){records=records.filter(x=>x.id!==del);persist();toast('Record deleted.')}});
-$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(records,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='period-tracker-backup.json';a.click();URL.revokeObjectURL(a.href)};
-$('importBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data)||data.some(r=>!r.start||typeof r.start!=='string'))throw Error();if(confirm('Replace your current records with this backup?')){records=data;persist();toast('Backup imported.')}}catch{toast('That backup file could not be read.')}e.target.value=''};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}
-load();if(!records.length){records=[{id:'oct-2026',start:'2026-10-17',end:'2026-10-20'},{id:'nov-2026',start:'2026-11-16',end:'2026-11-20'},{id:'dec-2026',start:'2026-12-12',end:''}];persist()}else render();
-</script></body></html>
+const KEY = 'myPeriodTrackerRecords_v1';
+let records = [];
+
+const $ = id => document.getElementById(id);
+
+function load() {
+  try {
+    records = JSON.parse(localStorage.getItem(KEY) || '[]');
+    if (!Array.isArray(records)) records = [];
+  } catch {
+    records = [];
+  }
+}
+
+function persist() {
+  localStorage.setItem(KEY, JSON.stringify(records));
+  render();
+}
+
+function dateObj(s) {
+  return new Date(s + 'T12:00:00');
+}
+
+function fmt(s) {
+  return new Intl.DateTimeFormat(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  }).format(dateObj(s));
+}
+
+function days(a, b) {
+  return Math.round(
+    (dateObj(b) - dateObj(a)) / 86400000
+  );
+}
+
+function ordered() {
+  return [...records].sort((a, b) =>
+    a.start.localeCompare(b.start)
+  );
+}
+
+function render() {
+  const list = ordered();
+  const gaps = [];
+
+  for (let i = 1; i < list.length; i++) {
+    const n = days(list[i - 1].start, list[i].start);
+    if (n > 0) gaps.push(n);
+  }
+
+  $('avg').textContent = gaps.length
+    ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length)
+    : '—';
+
+  $('latest').textContent = gaps.length
+    ? gaps[gaps.length - 1]
+    : '—';
+
+  const host = $('history');
+  host.innerHTML = '';
+
+  if (!list.length) {
+    host.innerHTML =
+      '<div class="panel empty">No records yet. Add your first period above.</div>';
+    return;
+  }
+
+  list.slice().reverse().forEach(r => {
+    const cycleIndex = list.findIndex(x => x.id === r.id);
+
+    const cycle = cycleIndex > 0
+      ? days(list[cycleIndex - 1].start, r.start)
+      : null;
+
+    const el = document.createElement('article');
+    el.className = 'record';
+
+    const title = dateObj(r.start).toLocaleDateString(
+      undefined,
+      { month: 'long', year: 'numeric' }
+    );
+
+    el.innerHTML = `
+      <div class="record-top">
+        <strong>${title}</strong>
+        <span class="pill">
+          ${cycle ? cycle + '-day cycle' : 'First record'}
+        </span>
+      </div>
+      <p>
+        Start: ${fmt(r.start)}<br>
+        End: ${r.end ? fmt(r.end) : 'Not entered yet'}
+      </p>
+      <div class="record-actions">
+        <button class="secondary" data-edit="${r.id}">Edit</button>
+        <button class="secondary" data-delete="${r.id}">Delete</button>
+      </div>
+    `;
+
+    host.appendChild(el);
+  });
+}
+
+function toast(s) {
+  $('toast').textContent = s;
+  $('toast').style.display = 'block';
+
+  setTimeout(() => {
+    $('toast').style.display = 'none';
+  }, 2200);
+}
+
+$('periodForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const start = $('start').value;
+  const end = $('end').value;
+  const id = $('editId').value;
+
+  if (end && end < start) {
+    toast('Last day cannot be before first day.');
+    return;
+  }
+
+  if (records.some(r => r.start === start && r.id !== id)) {
+    toast('A record already exists for that start date. Edit it instead.');
+    return;
+  }
+
+  if (end && days(start, end) > 14) {
+    if (!confirm('This records more than 14 days of bleeding. Save anyway?')) {
+      return;
+    }
+  }
+
+  if (id) {
+    records = records.map(r =>
+      r.id === id ? { ...r, start, end } : r
+    );
+  } else {
+    records.push({
+      id: crypto.randomUUID
+        ? crypto.randomUUID()
+        : String(Date.now()),
+      start,
+      end
+    });
+  }
+
+  resetForm();
+  persist();
+  toast('Period record saved.');
+});
+
+function resetForm() {
+  $('periodForm').reset();
+  $('editId').value = '';
+  $('formTitle').textContent = 'Record your dates';
+  $('saveBtn').textContent = 'Save period';
+  $('cancelBtn').classList.add('hidden');
+}
+
+$('cancelBtn').onclick = resetForm;
+
+$('history').addEventListener('click', e => {
+  const edit = e.target.dataset.edit;
+  const del = e.target.dataset.delete;
+
+  if (edit) {
+    const r = records.find(x => x.id === edit);
+
+    $('editId').value = r.id;
+    $('start').value = r.start;
+    $('end').value = r.end || '';
+
+    $('formTitle').textContent = 'Edit period record';
+    $('saveBtn').textContent = 'Update record';
+    $('cancelBtn').classList.remove('hidden');
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  if (del && confirm('Delete this period record?')) {
+    records = records.filter(x => x.id !== del);
+    persist();
+    toast('Record deleted.');
+  }
+});
+
+$('exportBtn').onclick = () => {
+  const blob = new Blob(
+    [JSON.stringify(records, null, 2)],
+    { type: 'application/json' }
+  );
+
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'my-cycle-calendar-backup.json';
+  a.click();
+
+  URL.revokeObjectURL(a.href);
+};
+
+$('importBtn').onclick = () => $('fileInput').click();
+
+$('fileInput').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+
+  try {
+    const data = JSON.parse(await f.text());
+
+    if (
+      !Array.isArray(data) ||
+      data.some(r =>
+        !r.start ||
+        typeof r.start !== 'string' ||
+        (r.end && typeof r.end !== 'string')
+      )
+    ) {
+      throw Error();
+    }
+
+    if (confirm('Replace your current records with this backup?')) {
+      records = data;
+      persist();
+      toast('Backup imported.');
+    }
+  } catch {
+    toast('That backup file could not be read.');
+  }
+
+  e.target.value = '';
+};
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('/sw.js')
+      .catch(() => {});
+  });
+}
+
+load();
+render();
+</script>
+</body>
+</html>
